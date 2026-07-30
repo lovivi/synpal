@@ -1,0 +1,18 @@
+##gff-version 3
+##sequence-region GLYCLEAV-PWY_T3 1 6863
+GLYCLEAV-PWY_T3	SynPAL	flanking_up	1	387	.	+	.	ID=flank_up_1;organism=Sinorhizobium meliloti 1021;Note=upstream regulatory flank [40,800]bp
+GLYCLEAV-PWY_T3	SynPAL	promoter	1	387	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+GLYCLEAV-PWY_T3	SynPAL	gene	388	1527	.	+	.	ID=gene_gcvT;gene=gcvT;locus_tag=gcvT
+GLYCLEAV-PWY_T3	SynPAL	CDS	388	1527	.	+	.	ID=cds_gcvT;gene=gcvT;locus_tag=gcvT;organism=Sinorhizobium meliloti 1021;Note=native genomic strand -
+GLYCLEAV-PWY_T3	SynPAL	gene	1528	1890	.	+	.	ID=gene_gcvH;gene=gcvH;locus_tag=gcvH
+GLYCLEAV-PWY_T3	SynPAL	CDS	1528	1890	.	+	.	ID=cds_gcvH;gene=gcvH;locus_tag=gcvH;organism=Sinorhizobium meliloti 1021;Note=native genomic strand -
+GLYCLEAV-PWY_T3	SynPAL	gene	1891	4755	.	+	.	ID=gene_gcvP;gene=gcvP;locus_tag=gcvP
+GLYCLEAV-PWY_T3	SynPAL	CDS	1891	4755	.	+	.	ID=cds_gcvP;gene=gcvP;locus_tag=gcvP;organism=Sinorhizobium meliloti 1021;Note=native genomic strand -
+GLYCLEAV-PWY_T3	SynPAL	flanking_down	4756	5042	.	+	.	ID=flank_down_1;organism=Sinorhizobium meliloti 1021;Note=downstream regulatory flank [40,800]bp
+GLYCLEAV-PWY_T3	SynPAL	terminator	4756	5042	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)
+GLYCLEAV-PWY_T3	SynPAL	flanking_up	5043	5367	.	+	.	ID=flank_up_2;organism=Escherichia coli K-12 substr. MG1655;Note=upstream regulatory flank [40,800]bp
+GLYCLEAV-PWY_T3	SynPAL	promoter	5043	5367	.	+	.	ID=promoter_2;Note=placeholder promoter (native upstream flank)
+GLYCLEAV-PWY_T3	SynPAL	gene	5368	6792	.	+	.	ID=gene_lpd;gene=lpd;locus_tag=lpd
+GLYCLEAV-PWY_T3	SynPAL	CDS	5368	6792	.	+	.	ID=cds_lpd;gene=lpd;locus_tag=lpd;organism=Escherichia coli K-12 substr. MG1655;Note=native genomic strand +
+GLYCLEAV-PWY_T3	SynPAL	flanking_down	6793	6863	.	+	.	ID=flank_down_2;organism=Escherichia coli K-12 substr. MG1655;Note=downstream regulatory flank [40,800]bp
+GLYCLEAV-PWY_T3	SynPAL	terminator	6793	6863	.	+	.	ID=terminator_2;Note=placeholder terminator (native downstream flank)

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# SQLite sidecar files
+*.db-journal
+*.db-wal
+
+# OS / environment
+.DS_Store
+.env
+.env.*
+.deepeval/

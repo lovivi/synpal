@@ -1,0 +1,3 @@
+fragment_id	role	sequence	bind_len	tm_bind	tm_full	overlap_len	warnings
+fragment_1	fwd	GGGGGGGGGGATGCCACTTTAGTGAAGCAGA	21	60.0	100.0	10	overlap_5p: poly-G run length>=6;overlap_5p: GC=1.00 outside ideal 0.35-0.65;overlap_3p: poly-G run length>=6;overlap_3p: GC=1.00 outside ideal 0.35-0.65;fwd_full: poly-G run length>=6;rev_full: poly-G run length>=6
+fragment_1	rev	GGGGGGGGGGTAAATCAACATGAAATGCCGCT	22	60.0	100.0	10	overlap_5p: poly-G run length>=6;overlap_5p: GC=1.00 outside ideal 0.35-0.65;overlap_3p: poly-G run length>=6;overlap_3p: GC=1.00 outside ideal 0.35-0.65;fwd_full: poly-G run length>=6;rev_full: poly-G run length>=6

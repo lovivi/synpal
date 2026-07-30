@@ -1,0 +1,14 @@
+##gff-version 3
+##sequence-region PWY-5046_T1 1 4779
+PWY-5046_T1	SynPAL	flanking_up	1	40	.	+	.	ID=flank_up_1;organism=Bacillus subtilis subtilis 168;Note=upstream regulatory flank [40,800]bp
+PWY-5046_T1	SynPAL	promoter	1	40	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+PWY-5046_T1	SynPAL	gene	41	1465	.	+	.	ID=gene_lpdV;gene=lpdV;locus_tag=lpdV
+PWY-5046_T1	SynPAL	CDS	41	1465	.	+	.	ID=cds_lpdV;gene=lpdV;locus_tag=lpdV;organism=Bacillus subtilis subtilis 168;Note=native genomic strand -
+PWY-5046_T1	SynPAL	gene	1466	2458	.	+	.	ID=gene_bkdAA;gene=bkdAA;locus_tag=bkdAA
+PWY-5046_T1	SynPAL	CDS	1466	2458	.	+	.	ID=cds_bkdAA;gene=bkdAA;locus_tag=bkdAA;organism=Bacillus subtilis subtilis 168;Note=native genomic strand -
+PWY-5046_T1	SynPAL	gene	2459	3442	.	+	.	ID=gene_bkdAB;gene=bkdAB;locus_tag=bkdAB
+PWY-5046_T1	SynPAL	CDS	2459	3442	.	+	.	ID=cds_bkdAB;gene=bkdAB;locus_tag=bkdAB;organism=Bacillus subtilis subtilis 168;Note=native genomic strand -
+PWY-5046_T1	SynPAL	gene	3443	4717	.	+	.	ID=gene_bkdB;gene=bkdB;locus_tag=bkdB
+PWY-5046_T1	SynPAL	CDS	3443	4717	.	+	.	ID=cds_bkdB;gene=bkdB;locus_tag=bkdB;organism=Bacillus subtilis subtilis 168;Note=native genomic strand -
+PWY-5046_T1	SynPAL	flanking_down	4718	4779	.	+	.	ID=flank_down_1;organism=Bacillus subtilis subtilis 168;Note=downstream regulatory flank [40,800]bp
+PWY-5046_T1	SynPAL	terminator	4718	4779	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)

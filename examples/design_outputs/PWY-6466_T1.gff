@@ -1,0 +1,10 @@
+##gff-version 3
+##sequence-region PWY-6466_T1 1 1726
+PWY-6466_T1	SynPAL	flanking_up	1	197	.	+	.	ID=flank_up_1;organism=Bacillus subtilis subtilis 168;Note=upstream regulatory flank [40,800]bp
+PWY-6466_T1	SynPAL	promoter	1	197	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+PWY-6466_T1	SynPAL	gene	198	1082	.	+	.	ID=gene_pdxS;gene=pdxS;locus_tag=pdxS
+PWY-6466_T1	SynPAL	CDS	198	1082	.	+	.	ID=cds_pdxS;gene=pdxS;locus_tag=pdxS;organism=Bacillus subtilis subtilis 168;Note=native genomic strand +
+PWY-6466_T1	SynPAL	gene	1083	1673	.	+	.	ID=gene_pdxT;gene=pdxT;locus_tag=pdxT
+PWY-6466_T1	SynPAL	CDS	1083	1673	.	+	.	ID=cds_pdxT;gene=pdxT;locus_tag=pdxT;organism=Bacillus subtilis subtilis 168;Note=native genomic strand +
+PWY-6466_T1	SynPAL	flanking_down	1674	1726	.	+	.	ID=flank_down_1;organism=Bacillus subtilis subtilis 168;Note=downstream regulatory flank [40,800]bp
+PWY-6466_T1	SynPAL	terminator	1674	1726	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)

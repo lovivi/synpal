@@ -1,0 +1,10 @@
+##gff-version 3
+##sequence-region PWY0-1324_T1 1 2506
+PWY0-1324_T1	SynPAL	flanking_up	1	122	.	+	.	ID=flank_up_1;organism=Escherichia coli K-12 substr. MG1655;Note=upstream regulatory flank [40,800]bp
+PWY0-1324_T1	SynPAL	promoter	1	122	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+PWY0-1324_T1	SynPAL	gene	123	1016	.	+	.	ID=gene_nanA;gene=nanA;locus_tag=nanA
+PWY0-1324_T1	SynPAL	CDS	123	1016	.	+	.	ID=cds_nanA;gene=nanA;locus_tag=nanA;organism=Escherichia coli K-12 substr. MG1655;Note=native genomic strand -
+PWY0-1324_T1	SynPAL	gene	1017	1706	.	+	.	ID=gene_nanE;gene=nanE;locus_tag=nanE
+PWY0-1324_T1	SynPAL	CDS	1017	1706	.	+	.	ID=cds_nanE;gene=nanE;locus_tag=nanE;organism=Escherichia coli K-12 substr. MG1655;Note=native genomic strand -
+PWY0-1324_T1	SynPAL	flanking_down	1707	2506	.	+	.	ID=flank_down_1;organism=Escherichia coli K-12 substr. MG1655;Note=downstream regulatory flank [40,800]bp
+PWY0-1324_T1	SynPAL	terminator	1707	2506	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)

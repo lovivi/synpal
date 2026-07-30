@@ -1,0 +1,10 @@
+##gff-version 3
+##sequence-region PWY-66_T1 1 3184
+PWY-66_T1	SynPAL	flanking_up	1	317	.	+	.	ID=flank_up_1;organism=Agrobacterium fabrum C58;Note=upstream regulatory flank [40,800]bp
+PWY-66_T1	SynPAL	promoter	1	317	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+PWY-66_T1	SynPAL	gene	318	1388	.	+	.	ID=gene_gmd;gene=gmd;locus_tag=gmd
+PWY-66_T1	SynPAL	CDS	318	1388	.	+	.	ID=cds_gmd;gene=gmd;locus_tag=gmd;organism=Agrobacterium fabrum C58;Note=native genomic strand +
+PWY-66_T1	SynPAL	gene	1389	2384	.	+	.	ID=gene_fcl;gene=fcl;locus_tag=fcl
+PWY-66_T1	SynPAL	CDS	1389	2384	.	+	.	ID=cds_fcl;gene=fcl;locus_tag=fcl;organism=Agrobacterium fabrum C58;Note=native genomic strand +
+PWY-66_T1	SynPAL	flanking_down	2385	3184	.	+	.	ID=flank_down_1;organism=Agrobacterium fabrum C58;Note=downstream regulatory flank [40,800]bp
+PWY-66_T1	SynPAL	terminator	2385	3184	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)

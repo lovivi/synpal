@@ -1,0 +1,40 @@
+##gff-version 3
+##sequence-region PWY0-1347_T2 1 20374
+PWY0-1347_T2	SynPAL	flanking_up	1	395	.	+	.	ID=flank_up_1;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=upstream regulatory flank [40,800]bp
+PWY0-1347_T2	SynPAL	promoter	1	395	.	+	.	ID=promoter_1;Note=placeholder promoter (native upstream flank)
+PWY0-1347_T2	SynPAL	gene	396	839	.	+	.	ID=gene_nuoA;gene=nuoA;locus_tag=nuoA
+PWY0-1347_T2	SynPAL	CDS	396	839	.	+	.	ID=cds_nuoA;gene=nuoA;locus_tag=nuoA;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	840	1502	.	+	.	ID=gene_nuoB;gene=nuoB;locus_tag=nuoB
+PWY0-1347_T2	SynPAL	CDS	840	1502	.	+	.	ID=cds_nuoB;gene=nuoB;locus_tag=nuoB;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	1503	3305	.	+	.	ID=gene_nuoC;gene=nuoC;locus_tag=nuoC
+PWY0-1347_T2	SynPAL	CDS	1503	3305	.	+	.	ID=cds_nuoC;gene=nuoC;locus_tag=nuoC;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	3306	3806	.	+	.	ID=gene_nuoE;gene=nuoE;locus_tag=nuoE
+PWY0-1347_T2	SynPAL	CDS	3306	3806	.	+	.	ID=cds_nuoE;gene=nuoE;locus_tag=nuoE;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	3807	5144	.	+	.	ID=gene_nuoF;gene=nuoF;locus_tag=nuoF
+PWY0-1347_T2	SynPAL	CDS	3807	5144	.	+	.	ID=cds_nuoF;gene=nuoF;locus_tag=nuoF;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	5145	7877	.	+	.	ID=gene_nuoG;gene=nuoG;locus_tag=nuoG
+PWY0-1347_T2	SynPAL	CDS	5145	7877	.	+	.	ID=cds_nuoG;gene=nuoG;locus_tag=nuoG;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	7878	8855	.	+	.	ID=gene_nuoH;gene=nuoH;locus_tag=nuoH
+PWY0-1347_T2	SynPAL	CDS	7878	8855	.	+	.	ID=cds_nuoH;gene=nuoH;locus_tag=nuoH;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	8856	9398	.	+	.	ID=gene_nuoI;gene=nuoI;locus_tag=nuoI
+PWY0-1347_T2	SynPAL	CDS	8856	9398	.	+	.	ID=cds_nuoI;gene=nuoI;locus_tag=nuoI;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	9399	9953	.	+	.	ID=gene_nuoJ;gene=nuoJ;locus_tag=nuoJ
+PWY0-1347_T2	SynPAL	CDS	9399	9953	.	+	.	ID=cds_nuoJ;gene=nuoJ;locus_tag=nuoJ;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	9954	10256	.	+	.	ID=gene_nuoK;gene=nuoK;locus_tag=nuoK
+PWY0-1347_T2	SynPAL	CDS	9954	10256	.	+	.	ID=cds_nuoK;gene=nuoK;locus_tag=nuoK;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	10257	12098	.	+	.	ID=gene_nuoL;gene=nuoL;locus_tag=nuoL
+PWY0-1347_T2	SynPAL	CDS	10257	12098	.	+	.	ID=cds_nuoL;gene=nuoL;locus_tag=nuoL;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	12099	13628	.	+	.	ID=gene_nuoM;gene=nuoM;locus_tag=nuoM
+PWY0-1347_T2	SynPAL	CDS	12099	13628	.	+	.	ID=cds_nuoM;gene=nuoM;locus_tag=nuoM;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	13629	14906	.	+	.	ID=gene_nuoN;gene=nuoN;locus_tag=nuoN
+PWY0-1347_T2	SynPAL	CDS	13629	14906	.	+	.	ID=cds_nuoN;gene=nuoN;locus_tag=nuoN;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	flanking_down	14907	15706	.	+	.	ID=flank_down_1;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=downstream regulatory flank [40,800]bp
+PWY0-1347_T2	SynPAL	terminator	14907	15706	.	+	.	ID=terminator_1;Note=placeholder terminator (native downstream flank)
+PWY0-1347_T2	SynPAL	flanking_up	15707	15836	.	+	.	ID=flank_up_2;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=upstream regulatory flank [40,800]bp
+PWY0-1347_T2	SynPAL	promoter	15707	15836	.	+	.	ID=promoter_2;Note=placeholder promoter (native upstream flank)
+PWY0-1347_T2	SynPAL	gene	15837	17021	.	+	.	ID=gene_torC;gene=torC;locus_tag=torC
+PWY0-1347_T2	SynPAL	CDS	15837	17021	.	+	.	ID=cds_torC;gene=torC;locus_tag=torC;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	gene	17022	19574	.	+	.	ID=gene_torA;gene=torA;locus_tag=torA
+PWY0-1347_T2	SynPAL	CDS	17022	19574	.	+	.	ID=cds_torA;gene=torA;locus_tag=torA;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=native genomic strand -
+PWY0-1347_T2	SynPAL	flanking_down	19575	20374	.	+	.	ID=flank_down_2;organism=Salmonella enterica enterica serovar Typhimurium str. LT2;Note=downstream regulatory flank [40,800]bp
+PWY0-1347_T2	SynPAL	terminator	19575	20374	.	+	.	ID=terminator_2;Note=placeholder terminator (native downstream flank)
