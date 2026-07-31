@@ -2,6 +2,8 @@
 
 Commands
 --------
+* ``synpal analyze`` -- analyze + design from a user's own GTF/GFF + FASTA +
+  pathway gene-list files (NO BioCyc required).
 * ``synpal scan``   -- run the synteny-conservation scan (NEEDS BioCyc data).
 * ``synpal design`` -- design a construct for one pathway (NEEDS BioCyc data).
 * ``synpal lookup`` -- query a ``synpal.db`` for genes/clusters (offline).
@@ -20,7 +22,19 @@ from pathlib import Path
 from . import __version__
 from .db import TIER_RANK, lookup_genes, tier_summary
 from .design import DesignPipeline
-from .synteny import DATA_ROOT, DEFAULT_MAX_GAP, format_summary_txt, run_analysis
+from .generic_io import (
+    build_pgdb_from_inputs,
+    parse_fasta,
+    parse_gtf_genes,
+    read_pathways_file,
+)
+from .synteny import (
+    DATA_ROOT,
+    DEFAULT_MAX_GAP,
+    format_summary_txt,
+    run_analysis,
+    run_analysis_from_pgdbs,
+)
 
 DEFAULT_DATA_ROOT = str(DATA_ROOT)
 
@@ -158,6 +172,188 @@ def cmd_design(args: argparse.Namespace) -> int:
     return 0
 
 
+# conservation levels ordered from most to least design-ready
+_LEVEL_RANK = {"HIGH": 0, "MEDIUM": 1, "LOW": 2, "VERY_LOW": 3, "NA": 4}
+
+
+def _split_organism_paths(spec: str) -> list:
+    """Split the ``GTF:FASTA:PATHWAYS`` part of an ``--organism`` spec.
+
+    Paths are colon-separated. A leading single-letter segment followed by a
+    drive-style path (``C:\\...``) is treated as a Windows drive letter and
+    rejoined, so the common one-drive case still yields three paths. For
+    trickier paths use ``--organisms-json``.
+    """
+    parts = spec.split(":")
+    if len(parts) >= 4 and len(parts[0]) == 1 and parts[0].isalpha():
+        parts = [parts[0] + ":" + parts[1]] + parts[2:]
+    return parts
+
+
+def _collect_organism_specs(args: argparse.Namespace) -> list:
+    """Gather organism specs from the three ``analyze`` input modes.
+
+    Returns a list of ``{"name", "gtf", "fasta", "pathways"}`` dicts, merging
+    repeated ``--organism NAME=GTF:FASTA:PATHWAYS``, the single-organism
+    ``--gtf/--fasta/--pathways`` flags, and ``--organisms-json``.
+    """
+    specs: list = []
+
+    for spec in getattr(args, "organism", None) or []:
+        name, sep, paths = spec.partition("=")
+        name = name.strip()
+        if not sep or not name or not paths:
+            raise ValueError(
+                f"--organism must be NAME=GTF:FASTA:PATHWAYS, got {spec!r}"
+            )
+        parts = _split_organism_paths(paths)
+        if len(parts) != 3:
+            raise ValueError(
+                f"--organism {name!r}: expected 3 colon-separated paths "
+                f"(GTF:FASTA:PATHWAYS), got {len(parts)}; use --organisms-json "
+                "for paths containing colons"
+            )
+        specs.append({"name": name, "gtf": parts[0], "fasta": parts[1],
+                      "pathways": parts[2]})
+
+    if args.gtf or args.fasta or args.pathways:
+        if not (args.gtf and args.fasta and args.pathways):
+            raise ValueError(
+                "--gtf, --fasta and --pathways must be given together"
+            )
+        specs.append({"name": args.name or "organism", "gtf": args.gtf,
+                      "fasta": args.fasta, "pathways": args.pathways})
+
+    if args.organisms_json:
+        json_path = Path(args.organisms_json)
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "organisms" in data:
+            data = data["organisms"]
+        if not isinstance(data, list):
+            raise ValueError(
+                "--organisms-json must be a list of "
+                "{name, gtf, fasta, pathways} objects"
+            )
+
+        def _resolve(p: str) -> str:
+            # Relative paths in the JSON are taken relative to the JSON file.
+            pp = Path(p)
+            return str(pp if pp.is_absolute() else json_path.parent / pp)
+
+        for entry in data:
+            if not all(entry.get(k) for k in ("name", "gtf", "fasta", "pathways")):
+                raise ValueError(
+                    f"organisms-json entry needs name/gtf/fasta/pathways: {entry!r}"
+                )
+            specs.append({"name": entry["name"], "gtf": _resolve(entry["gtf"]),
+                          "fasta": _resolve(entry["fasta"]),
+                          "pathways": _resolve(entry["pathways"])})
+
+    names = [s["name"] for s in specs]
+    if len(names) != len(set(names)):
+        raise ValueError(f"duplicate organism names: {sorted(names)}")
+    return specs
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    """Analyze + design from generic GTF/GFF + FASTA + pathways (no BioCyc).
+
+    Builds an in-memory PGDB per organism, runs cross-species conservation
+    analysis, then runs the design pipeline for design-ready pathways (sequence
+    is extracted from the user's own FASTA). Writes ``synteny_scan.json`` +
+    ``synteny_summary.txt`` and a ``designs/`` subdirectory of constructs.
+    """
+    specs = _collect_organism_specs(args)
+    if not specs:
+        print("error: no organisms given (use --organism, --gtf/--fasta/"
+              "--pathways, or --organisms-json)", file=sys.stderr)
+        return 2
+
+    # ---- build in-memory PGDBs + genomes -------------------------------- #
+    pgdbs: list = []
+    genomes: dict = {}
+    for s in specs:
+        genes = parse_gtf_genes(s["gtf"])
+        genome = parse_fasta(s["fasta"])
+        pathways = read_pathways_file(s["pathways"])
+        if not genes:
+            print(f"error: no genes parsed from {s['gtf']}", file=sys.stderr)
+            return 1
+        pgdb = build_pgdb_from_inputs(genes, pathways, s["name"],
+                                      pgdb_dir=s["name"])
+        pgdbs.append(pgdb)
+        genomes[s["name"]] = genome
+        n_mapped = sum(1 for p in pgdb.pathways for g in p.genes if g.coord)
+        print(f"  loaded {s['name']:<24} genes={len(genes):5d} "
+              f"replicons={len(genome):3d} pathways={len(pathways):3d} "
+              f"mapped_genes={n_mapped}")
+
+    # ---- cross-species conservation analysis ---------------------------- #
+    result = run_analysis_from_pgdbs(
+        pgdbs, max_gap=args.max_gap, seed=args.seed, verbose=True,
+    )
+    outdir = Path(args.outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    json_path = outdir / "synteny_scan.json"
+    txt_path = outdir / "synteny_summary.txt"
+    json_path.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    txt_path.write_text(format_summary_txt(result), encoding="utf-8")
+
+    s = result["summary"]
+    print("\nANALYSIS COMPLETE")
+    print(f"  organisms:            {result['config']['n_organisms']}")
+    print(f"  pathways analyzed:    {s['n_pathways_analyzed']}")
+    print(f"  MEDIUM+HIGH:          {s['medium_plus_high_count']} "
+          f"({s['medium_plus_high_pct']:.1f}%)")
+    print(f"  results JSON:         {json_path}")
+    print(f"  summary TXT:          {txt_path}")
+
+    # ---- design for design-ready pathways ------------------------------- #
+    pipeline = DesignPipeline(max_gap=args.max_gap)
+    for pgdb in pgdbs:
+        pipeline.register_organism(pgdb, genomes[pgdb.pgdb_dir])
+    organism_set = [p.pgdb_dir for p in pgdbs]
+
+    cutoff = _LEVEL_RANK[args.min_level]
+    designs_dir = outdir / "designs"
+    print("\nDESIGN")
+    if not result["pathways"]:
+        print("  no analyzable pathways (need >=2 organisms sharing a pathway "
+              "with >=2 mapped genes each)")
+    n_designed = 0
+    for pid in sorted(result["pathways"]):
+        pw = result["pathways"][pid]
+        level = pw.get("conservation_level", "NA")
+        if not args.design_all and _LEVEL_RANK.get(level, 4) > cutoff:
+            print(f"  {pid:<18} {level:<9} cluster="
+                  f"{pw.get('cluster_score')}  (skipped; below --min-level "
+                  f"{args.min_level})")
+            continue
+        report = pipeline.design_pathway(
+            pid, organism_set, outdir=designs_dir, max_gap=args.max_gap,
+        )
+        report_path = designs_dir / f"{pid}_design_report.json"
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        tier = report.get("tier")
+        if report.get("error"):
+            print(f"  {pid:<18} {level:<9} DESIGN FAILED: {report['error']}")
+            continue
+        n_designed += 1
+        outs = report.get("output_paths", {})
+        print(f"  {pid:<18} {level:<9} tier={tier}  species="
+              f"{report.get('n_species')} modules={report.get('n_modules')}")
+        for key in ("fasta", "gff", "gbk", "primers"):
+            if key in outs:
+                print(f"      {key:<8} {outs[key]}")
+    print(f"  constructs written: {n_designed}")
+    return 0
+
+
 def cmd_lookup(args: argparse.Namespace) -> int:
     """Query gene_cluster_index; print matching pathways/clusters."""
     genes = [g.strip() for g in args.genes.split(",") if g.strip()]
@@ -226,11 +422,50 @@ def build_parser() -> argparse.ArgumentParser:
         prog="synpal",
         description="SynPAL: Synteny Informed Pathway Assembly and Layout. "
                     "Compute synteny conservation and design synthetic pathway "
-                    "constructs from BioCyc PGDBs or a prebuilt synpal.db.",
+                    "constructs from your own GTF/GFF + FASTA (analyze), from "
+                    "BioCyc PGDBs (scan/design), or a prebuilt synpal.db "
+                    "(lookup/tiers).",
     )
     parser.add_argument("--version", action="version",
                         version=f"synpal {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_analyze = sub.add_parser(
+        "analyze",
+        help="analyze + design from your own GTF/GFF + FASTA + pathways "
+             "(no BioCyc required)")
+    p_analyze.add_argument(
+        "--organism", action="append", metavar="NAME=GTF:FASTA:PATHWAYS",
+        help="one organism (repeatable): a name, then its annotation "
+             "(GTF/GFF3), genome FASTA, and pathway gene-list file, "
+             "colon-separated")
+    p_analyze.add_argument("--gtf", default=None,
+                           help="single-organism mode: annotation file (GTF/GFF3)")
+    p_analyze.add_argument("--fasta", default=None,
+                           help="single-organism mode: genome FASTA")
+    p_analyze.add_argument("--pathways", default=None,
+                           help="single-organism mode: pathway gene-list file")
+    p_analyze.add_argument("--name", default=None,
+                           help="single-organism mode: organism name "
+                                "(default 'organism')")
+    p_analyze.add_argument(
+        "--organisms-json", default=None, metavar="PATH",
+        help="JSON file: a list of {name, gtf, fasta, pathways} objects "
+             "(for many organisms or paths containing colons)")
+    p_analyze.add_argument("--max-gap", type=int, default=DEFAULT_MAX_GAP,
+                           help=f"intergenic gap (bp) for clustering "
+                                f"(default {DEFAULT_MAX_GAP})")
+    p_analyze.add_argument("--seed", type=int, default=42,
+                           help="null-model random seed (default 42)")
+    p_analyze.add_argument(
+        "--min-level", default="MEDIUM",
+        choices=["HIGH", "MEDIUM", "LOW", "VERY_LOW"],
+        help="design pathways at least this conserved (default MEDIUM)")
+    p_analyze.add_argument("--design-all", action="store_true",
+                           help="design every analyzable pathway regardless of "
+                                "--min-level")
+    p_analyze.add_argument("--outdir", required=True, help="output directory")
+    p_analyze.set_defaults(func=cmd_analyze)
 
     p_scan = sub.add_parser(
         "scan", help="run the synteny-conservation scan (needs BioCyc data)")

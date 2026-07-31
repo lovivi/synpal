@@ -1,0 +1,22 @@
+{
+  "organisms": [
+    {
+      "name": "org_alpha",
+      "gtf": "org_alpha/annotation.gtf",
+      "fasta": "org_alpha/genome.fasta",
+      "pathways": "org_alpha/pathways.txt"
+    },
+    {
+      "name": "org_beta",
+      "gtf": "org_beta/annotation.gff",
+      "fasta": "org_beta/genome.fasta",
+      "pathways": "org_beta/pathways.txt"
+    },
+    {
+      "name": "org_gamma",
+      "gtf": "org_gamma/annotation.gtf",
+      "fasta": "org_gamma/genome.fasta",
+      "pathways": "org_gamma/pathways.txt"
+    }
+  ]
+}

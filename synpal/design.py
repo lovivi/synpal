@@ -338,6 +338,30 @@ class DesignPipeline:
         self._org_info: dict = {}
         self._pathway_symbols: dict = {}
         self._refmap = _reference_map(self.selected_json)
+        # In-memory (BioCyc-free) organisms registered via register_organism,
+        # keyed by PGDB.pgdb_dir. When a module's pgdb_dir is present here the
+        # pipeline uses the registered PGDB / genome instead of reading PGDB
+        # flat files + replicon FASTA from data_root.
+        self._pgdb_registry: dict = {}
+        self._genome_registry: dict = {}
+
+    # ------------------------------------------------------------------ #
+    # in-memory (generic GTF/GFF + FASTA) organism registration
+    # ------------------------------------------------------------------ #
+    def register_organism(self, pgdb, genome: dict) -> str:
+        """Register an in-memory organism for BioCyc-free design.
+
+        ``pgdb`` is a :class:`~synpal.models.PGDB` (e.g. from
+        :func:`synpal.generic_io.build_pgdb_from_inputs`); ``genome`` is
+        ``{replicon_id: sequence}`` (e.g. from :func:`synpal.generic_io.parse_fasta`,
+        keyed to match the annotation's replicon/seqid). Both are stored under
+        ``pgdb.pgdb_dir``, which is the key to pass in ``organism_set``. Returns
+        that key.
+        """
+        key = pgdb.pgdb_dir
+        self._pgdb_registry[key] = pgdb
+        self._genome_registry[key] = dict(genome)
+        return key
 
     # ------------------------------------------------------------------ #
     # stage 1: collect clusters
@@ -359,7 +383,10 @@ class DesignPipeline:
         self._pathway_symbols = {}
 
         for pgdb_dir in organism_set:
-            pgdb = load_pgdb(self.data_root / pgdb_dir)
+            # In-memory (generic) organisms take precedence over the data tree.
+            pgdb = self._pgdb_registry.get(pgdb_dir)
+            if pgdb is None:
+                pgdb = load_pgdb(self.data_root / pgdb_dir)
             try:
                 org = pgdb.organism
                 if org in clusters_by_org:  # guard an unexpected name collision
@@ -669,11 +696,18 @@ class DesignPipeline:
         cassettes: list = []  # (module, cassette_dict)
         for m in modules:
             if m.pgdb_dir not in cache:
-                pgdb = load_pgdb(self.data_root / m.pgdb_dir)
-                gene_index = pgdb.gene_index
-                del pgdb
-                genome = {rid: seq for rid, _h, seq
-                          in iter_replicons(self.data_root / m.pgdb_dir)}
+                reg_pgdb = self._pgdb_registry.get(m.pgdb_dir)
+                if reg_pgdb is not None:
+                    # In-memory (generic) organism: use the registered PGDB's
+                    # gene index and the user-supplied genome sequence.
+                    gene_index = reg_pgdb.gene_index
+                    genome = self._genome_registry.get(m.pgdb_dir, {})
+                else:
+                    pgdb = load_pgdb(self.data_root / m.pgdb_dir)
+                    gene_index = pgdb.gene_index
+                    del pgdb
+                    genome = {rid: seq for rid, _h, seq
+                              in iter_replicons(self.data_root / m.pgdb_dir)}
                 cache[m.pgdb_dir] = (gene_index, genome)
             gene_index, genome = cache[m.pgdb_dir]
 

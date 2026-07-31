@@ -125,12 +125,14 @@ __all__ = [
     "DATA_ROOT",
     "extract_pathway_coords",
     "collect_pathway_data",
+    "collect_pathway_data_from_pgdbs",
     "compute_clusters",
     "kendall_concordance",
     "analyze_pathway",
     "build_null_cache",
     "pathway_null",
     "run_analysis",
+    "run_analysis_from_pgdbs",
     "format_summary_txt",
     "conservation_level",
     "normalize_organisms",
@@ -706,24 +708,65 @@ def _round_floats(obj, nd=4):
 # --------------------------------------------------------------------------- #
 # orchestration
 # --------------------------------------------------------------------------- #
-def run_analysis(organisms, data_root=DATA_ROOT, max_gap=DEFAULT_MAX_GAP,
-                 seed=DEFAULT_SEED, n_null=N_NULL_SAMPLES, n_mc=N_MC,
-                 verbose=True):
-    """Run the full synteny-conservation analysis and return a result dict.
+def collect_pathway_data_from_pgdbs(pgdbs, max_gap=DEFAULT_MAX_GAP):
+    """Accumulate pathway/gene data from in-memory ``PGDB`` objects.
 
-    ``organisms`` is an iterable of PGDB directory names (strings) or entry dicts
-    (see :func:`normalize_organisms`); ``data_root`` is the BioCyc PGDB source
-    tree they live under. Returns ``{"config", "organisms", "summary",
-    "null_model", "pathways", "top_conserved", "case_studies"}``.
+    The BioCyc-free mirror of :func:`collect_pathway_data`: instead of streaming
+    PGDB directories from a ``DATA_ROOT``, it reduces already-loaded
+    :class:`~synpal.models.PGDB` objects (e.g. built by :mod:`synpal.generic_io`
+    from GTF/GFF + FASTA + a pathway gene-list). It returns the SAME
+    ``(pathway_data, organism_genes, pathway_names, organism_meta)`` 4-tuple, so
+    several user organisms (each a GTF + FASTA + pathways set) can be analysed
+    together for cross-species conservation. ``max_gap`` is accepted for a stable
+    signature (clustering happens later, in :func:`analyze_pathway`). Organisms
+    are keyed by ``pgdb.organism`` (an unexpected collision falls back to
+    ``organism [pgdb_dir]``).
     """
-    t0 = time.time()
-    selected = normalize_organisms(organisms)
-    if verbose:
-        print("Collecting pathway/gene data (one organism at a time) ...",
-              flush=True)
-    pathway_data, organism_genes, pathway_names, organism_meta = \
-        collect_pathway_data(selected, data_root=data_root, max_gap=max_gap)
+    pathway_data: dict[str, dict] = {}
+    organism_genes: dict[str, list] = {}
+    pathway_names: dict[str, str] = {}
+    organism_meta: dict[str, dict] = {}
 
+    for pgdb in pgdbs:
+        org = pgdb.organism or pgdb.pgdb_dir
+        if org in organism_meta:  # guard against an unexpected name collision
+            org = f"{org} [{pgdb.pgdb_dir}]"
+        organism_meta[org] = {
+            "pgdb_dir": pgdb.pgdb_dir,
+            "organism_name": pgdb.organism,
+            "domain": "",
+            "n_genes": len(pgdb.gene_index),
+        }
+
+        coords, names = extract_pathway_coords(pgdb)
+        for pid, tuples in coords.items():
+            pathway_data.setdefault(pid, {})[org] = tuples
+        for pid, nm in names.items():
+            pathway_names.setdefault(pid, nm)
+
+        # Compact full-gene position list for the null model.
+        organism_genes[org] = [
+            (_intern(c.replicon), c.lo, c.hi, _intern(c.strand))
+            for c in pgdb.gene_index.values()
+        ]
+
+    return pathway_data, organism_genes, pathway_names, organism_meta
+
+
+def _run_analysis_core(pathway_data, organism_genes, pathway_names,
+                       organism_meta, *, max_gap, seed, n_null, n_mc,
+                       verbose, data_root_label, n_requested, t0=None):
+    """Shared analysis body behind :func:`run_analysis` and
+    :func:`run_analysis_from_pgdbs`.
+
+    Consumes the already-collected ``(pathway_data, organism_genes,
+    pathway_names, organism_meta)`` structures and runs pathway selection,
+    per-pathway scoring, the empirical null model, and summary assembly.
+    ``data_root_label`` and ``n_requested`` feed only the ``config`` block (for
+    provenance). Returns the full result dict.
+    """
+    if t0 is None:
+        t0 = time.time()
     if verbose:
         print(f"Distinct pathways seen: {len(pathway_data)}; "
               f"selecting analyzable pathways ...", flush=True)
@@ -870,8 +913,8 @@ def run_analysis(organisms, data_root=DATA_ROOT, max_gap=DEFAULT_MAX_GAP,
             "this run is v2; cluster_score formula and level thresholds match v1 "
             "for comparability"
         ),
-        "data_root": str(data_root),
-        "n_organisms_requested": len(selected),
+        "data_root": data_root_label,
+        "n_organisms_requested": n_requested,
         "runtime_seconds": round(time.time() - t0, 1),
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
@@ -885,6 +928,55 @@ def run_analysis(organisms, data_root=DATA_ROOT, max_gap=DEFAULT_MAX_GAP,
         "top_conserved": top_conserved,
         "case_studies": case_studies,
     }
+
+
+def run_analysis(organisms, data_root=DATA_ROOT, max_gap=DEFAULT_MAX_GAP,
+                 seed=DEFAULT_SEED, n_null=N_NULL_SAMPLES, n_mc=N_MC,
+                 verbose=True):
+    """Run the full synteny-conservation analysis and return a result dict.
+
+    ``organisms`` is an iterable of PGDB directory names (strings) or entry dicts
+    (see :func:`normalize_organisms`); ``data_root`` is the BioCyc PGDB source
+    tree they live under. Returns ``{"config", "organisms", "summary",
+    "null_model", "pathways", "top_conserved", "case_studies"}``.
+    """
+    t0 = time.time()
+    selected = normalize_organisms(organisms)
+    if verbose:
+        print("Collecting pathway/gene data (one organism at a time) ...",
+              flush=True)
+    pathway_data, organism_genes, pathway_names, organism_meta = \
+        collect_pathway_data(selected, data_root=data_root, max_gap=max_gap)
+    return _run_analysis_core(
+        pathway_data, organism_genes, pathway_names, organism_meta,
+        max_gap=max_gap, seed=seed, n_null=n_null, n_mc=n_mc, verbose=verbose,
+        data_root_label=str(data_root), n_requested=len(selected), t0=t0,
+    )
+
+
+def run_analysis_from_pgdbs(pgdbs, max_gap=DEFAULT_MAX_GAP, seed=DEFAULT_SEED,
+                            n_null=N_NULL_SAMPLES, n_mc=N_MC, verbose=True):
+    """Run the synteny-conservation analysis over in-memory ``PGDB`` objects.
+
+    BioCyc-free counterpart of :func:`run_analysis`: ``pgdbs`` is an iterable of
+    :class:`~synpal.models.PGDB` objects (e.g. from
+    :func:`synpal.generic_io.load_generic_organism`). Collection is done by
+    :func:`collect_pathway_data_from_pgdbs`; everything downstream (scoring,
+    null model, summary) is identical. Returns the same result dict.
+    """
+    t0 = time.time()
+    pgdbs = list(pgdbs)
+    if verbose:
+        print("Collecting pathway/gene data from in-memory PGDBs ...",
+              flush=True)
+    pathway_data, organism_genes, pathway_names, organism_meta = \
+        collect_pathway_data_from_pgdbs(pgdbs, max_gap=max_gap)
+    return _run_analysis_core(
+        pathway_data, organism_genes, pathway_names, organism_meta,
+        max_gap=max_gap, seed=seed, n_null=n_null, n_mc=n_mc, verbose=verbose,
+        data_root_label="(in-memory PGDBs; generic GTF/GFF + FASTA input)",
+        n_requested=len(pgdbs), t0=t0,
+    )
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,13 @@
+##description: org_gamma synthetic annotation (GTF, CDS only)
+gamma_chr1	synpal	CDS	450	1350	.	+	0	gene_id "crtE"; gene_name "crtE";
+gamma_chr1	synpal	CDS	1500	1950	.	+	0	gene_id "crtB"; gene_name "crtB";
+gamma_chr1	synpal	CDS	1951	2400	.	+	1	gene_id "crtB"; gene_name "crtB";
+gamma_chr1	synpal	CDS	2550	3600	.	+	0	gene_id "crtI"; gene_name "crtI";
+gamma_chr1	synpal	CDS	3750	4550	.	+	0	gene_id "crtY"; gene_name "crtY";
+gamma_chr1	synpal	CDS	100	350	.	-	0	gene_id "scaB"; gene_name "scaB";
+gamma_chr1	synpal	CDS	5100	5600	.	+	0	gene_id "scaA"; gene_name "scaA";
+gamma_chr2	synpal	CDS	400	1000	.	+	0	gene_id "scaC"; gene_name "scaC";
+gamma_chr1	synpal	CDS	4700	5000	.	+	0	gene_id "fill1"; gene_name "fill1";
+gamma_chr2	synpal	CDS	1200	1500	.	-	0	gene_id "fill2"; gene_name "fill2";
+gamma_chr2	synpal	CDS	1700	2000	.	+	0	gene_id "fill3"; gene_name "fill3";
+gamma_chr2	synpal	CDS	2500	2800	.	-	0	gene_id "fill4"; gene_name "fill4";

@@ -1,0 +1,25 @@
+##description: org_alpha synthetic annotation (GTF, gene+CDS)
+alpha_chr1	synpal	gene	500	1400	.	+	.	gene_id "crtE"; gene_name "crtE";
+alpha_chr1	synpal	CDS	500	1400	.	+	0	gene_id "crtE"; gene_name "crtE"; protein_id "alpha_crtE";
+alpha_chr1	synpal	gene	1550	2450	.	+	.	gene_id "crtB"; gene_name "crtB";
+alpha_chr1	synpal	CDS	1550	2450	.	+	0	gene_id "crtB"; gene_name "crtB"; protein_id "alpha_crtB";
+alpha_chr1	synpal	gene	2600	3650	.	+	.	gene_id "crtI"; gene_name "crtI";
+alpha_chr1	synpal	CDS	2600	3650	.	+	0	gene_id "crtI"; gene_name "crtI"; protein_id "alpha_crtI";
+alpha_chr1	synpal	gene	3800	4600	.	+	.	gene_id "crtY"; gene_name "crtY";
+alpha_chr1	synpal	CDS	3800	4600	.	+	0	gene_id "crtY"; gene_name "crtY"; protein_id "alpha_crtY";
+alpha_chr1	synpal	gene	5200	5700	.	+	.	gene_id "scaA"; gene_name "scaA";
+alpha_chr1	synpal	CDS	5200	5700	.	+	0	gene_id "scaA"; gene_name "scaA"; protein_id "alpha_scaA";
+alpha_chr2	synpal	gene	400	1000	.	-	.	gene_id "scaB"; gene_name "scaB";
+alpha_chr2	synpal	CDS	400	1000	.	-	0	gene_id "scaB"; gene_name "scaB"; protein_id "alpha_scaB";
+alpha_chr2	synpal	gene	2200	2700	.	+	.	gene_id "scaC"; gene_name "scaC";
+alpha_chr2	synpal	CDS	2200	2700	.	+	0	gene_id "scaC"; gene_name "scaC"; protein_id "alpha_scaC";
+alpha_chr1	synpal	gene	100	400	.	-	.	gene_id "fill1"; gene_name "fill1";
+alpha_chr1	synpal	CDS	100	400	.	-	0	gene_id "fill1"; gene_name "fill1"; protein_id "alpha_fill1";
+alpha_chr1	synpal	gene	4750	5050	.	+	.	gene_id "fill2"; gene_name "fill2";
+alpha_chr1	synpal	CDS	4750	5050	.	+	0	gene_id "fill2"; gene_name "fill2"; protein_id "alpha_fill2";
+alpha_chr2	synpal	gene	1200	1500	.	+	.	gene_id "fill3"; gene_name "fill3";
+alpha_chr2	synpal	CDS	1200	1500	.	+	0	gene_id "fill3"; gene_name "fill3"; protein_id "alpha_fill3";
+alpha_chr2	synpal	gene	1600	1800	.	-	.	gene_id "fill4"; gene_name "fill4";
+alpha_chr2	synpal	CDS	1600	1800	.	-	0	gene_id "fill4"; gene_name "fill4"; protein_id "alpha_fill4";
+alpha_chr2	synpal	gene	2800	2950	.	+	.	gene_id "fill5"; gene_name "fill5";
+alpha_chr2	synpal	CDS	2800	2950	.	+	0	gene_id "fill5"; gene_name "fill5"; protein_id "alpha_fill5";

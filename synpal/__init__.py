@@ -18,6 +18,22 @@ Programmatic API
 * :func:`tier_summary`  -- the design-readiness tier distribution of a
   ``synpal.db`` (works offline).
 
+BioCyc-free (generic) input
+---------------------------
+The toolkit also runs on a user's own GTF/GFF annotation + genome FASTA + a
+pathway gene-list file, with no BioCyc data:
+
+* :func:`parse_gtf_genes`      -- parse a GTF/GFF3 annotation into gene coords.
+* :func:`synpal.generic_io.parse_fasta` -- stream a genome FASTA into
+  ``{replicon: sequence}`` (in :mod:`synpal.generic_io`).
+* :func:`read_pathways_file`   -- read a pathway gene-list file.
+* :func:`build_pgdb_from_inputs` / :func:`load_generic_organism` -- assemble an
+  in-memory :class:`PGDB` the engine already understands.
+* :func:`run_analysis_from_pgdbs` -- cross-species conservation over in-memory
+  PGDBs. Register each PGDB + its genome on a :class:`DesignPipeline` via
+  ``register_organism`` to design constructs from the user's FASTA. The
+  ``synpal analyze`` CLI command wraps this whole workflow.
+
 The lower-level building blocks (models, parser, synteny scoring, sequence
 extraction, primers, the :class:`~synpal.design.DesignPipeline` class) are
 re-exported below. The command-line interface lives in :mod:`synpal.cli`
@@ -34,10 +50,18 @@ from .parser import load_pgdb
 from .synteny import (
     DATA_ROOT,
     DEFAULT_MAX_GAP,
+    collect_pathway_data_from_pgdbs,
     compute_clusters,
     conservation_level,
     format_summary_txt,
     run_analysis,
+    run_analysis_from_pgdbs,
+)
+from .generic_io import (
+    build_pgdb_from_inputs,
+    load_generic_organism,
+    parse_gtf_genes,
+    read_pathways_file,
 )
 from .sequence import (
     extract_cluster_with_flanking,
@@ -72,9 +96,16 @@ __all__ = [
     "PGDB",
     "load_pgdb",
     "run_analysis",
+    "run_analysis_from_pgdbs",
+    "collect_pathway_data_from_pgdbs",
     "format_summary_txt",
     "compute_clusters",
     "conservation_level",
+    # generic (BioCyc-free) input
+    "parse_gtf_genes",
+    "read_pathways_file",
+    "build_pgdb_from_inputs",
+    "load_generic_organism",
     "extract_cluster_with_flanking",
     "extract_gene",
     "iter_replicons",

@@ -1,0 +1,5 @@
+# pathway_id	genes (space separated)
+# CAROTENE-PWY is a conserved co-directional cluster;
+# SCATTER-PWY genes are on different replicons/strands.
+CAROTENE-PWY	crtE crtB crtI crtY
+SCATTER-PWY	scaA scaB scaC
