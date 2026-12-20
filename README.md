@@ -278,7 +278,7 @@ VERY_LOW.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0 (MIT + NO CLAUDE, not OSI open source). See [LICENSE](LICENSE).
 
 ## Citation
 
